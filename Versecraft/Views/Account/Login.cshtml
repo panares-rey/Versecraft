@@ -1,0 +1,48 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Sign In"; }
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">Verse<em>craft</em></div>
+            <div class="auth-subtitle">Welcome back, poetry lover</div>
+        </div>
+        <div class="auth-body">
+            <div class="auth-tabs">
+                <a class="auth-tab active" asp-controller="Account" asp-action="Login">Sign In</a>
+                <a class="auth-tab" asp-controller="Account" asp-action="Register">Sign Up</a>
+            </div>
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="alert-error"></div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-input" placeholder="your@email.com" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-input" placeholder="••••••••" />
+                    <div class="form-hint">
+                        <span asp-validation-for="Password" class="field-error"></span>
+                        <a asp-action="ForgotPassword" class="forgot-link">Forgot password?</a>
+                    </div>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:8px">
+                    <input asp-for="RememberMe" type="checkbox" style="width:auto" />
+                    <label asp-for="RememberMe" style="margin:0;font-size:0.88rem;color:var(--text-muted)">Remember me</label>
+                </div>
+                <button type="submit" class="btn-full">Sign In</button>
+            </form>
+
+            <div class="auth-divider"><span>or</span></div>
+            <p style="text-align:center;font-size:0.85rem;color:var(--text-muted)">
+                New here? <a asp-action="Register" class="auth-link">Create a free account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

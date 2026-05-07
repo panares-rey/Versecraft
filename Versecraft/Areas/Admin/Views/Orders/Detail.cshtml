@@ -1,0 +1,54 @@
+@model Order
+@{ ViewData["Title"] = "Order Detail"; Layout = "_Layout"; }
+
+<div class="admin-page-header">
+    <div><h1 class="admin-title">Order @Model.OrderNumber</h1><p class="admin-subtitle">Placed @Model.PlacedAt.ToString("dddd, MMMM d, yyyy")</p></div>
+    <a asp-action="Index" class="btn-edit" style="padding:9px 18px">← All Orders</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+    <div class="admin-card">
+        <div class="admin-card-header"><span class="admin-card-title">Delivery Details</span></div>
+        <div style="padding:1.25rem;font-size:0.9rem;line-height:1.8">
+            <div><strong>Customer:</strong> @Model.User?.UserName (@Model.User?.Email)</div>
+            <div><strong>Recipient:</strong> @Model.RecipientName</div>
+            <div><strong>Address:</strong> @Model.DeliveryAddress, @Model.City @Model.ZipCode</div>
+            <div><strong>Phone:</strong> @Model.PhoneNumber</div>
+            <div><strong>Payment:</strong> @Model.PaymentMethod</div>
+            <div><strong>Est. Delivery:</strong> @Model.EstimatedDelivery?.ToString("MMM d, yyyy") · @Model.DeliveryTimeWindow</div>
+        </div>
+    </div>
+    <div class="admin-card">
+        <div class="admin-card-header"><span class="admin-card-title">Update Status</span></div>
+        <div style="padding:1.25rem">
+            <div style="margin-bottom:1rem">Current: <span class="order-status status-@Model.Status.ToString().ToLower()">@Model.Status</span></div>
+            <form asp-action="UpdateStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <div class="form-group">
+                    <select name="status" class="form-input" asp-items="Html.GetEnumSelectList<OrderStatus>()"></select>
+                </div>
+                <button type="submit" class="btn-full" style="margin-top:0">Update Status</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card" style="margin-top:1.5rem">
+    <div class="admin-card-header"><span class="admin-card-title">Order Items</span><span style="color:var(--violet-600);font-weight:600">₱@Model.TotalAmount.ToString("N2")</span></div>
+    <table class="admin-table">
+        <thead><tr><th>Title</th><th>Author</th><th>Unit Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td style="font-family:'Playfair Display',serif">@item.ProductTitle</td>
+                <td>@item.AuthorName</td>
+                <td>₱@item.UnitPrice.ToString("N2")</td>
+                <td>@item.Quantity</td>
+                <td style="font-weight:600">₱@((item.UnitPrice*item.Quantity).ToString("N2"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

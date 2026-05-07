@@ -1,0 +1,142 @@
+@using Microsoft.AspNetCore.Identity
+@using Versecraft.Models
+@inject UserManager<ApplicationUser> _userManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Versecraft</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <nav class="vc-nav">
+        <div class="vc-nav-inner">
+            <a class="vc-brand" asp-controller="Home" asp-action="Index">
+                <svg class="vc-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 4C18 4 8 10 6 20C4 28 12 32 18 32C24 32 32 28 30 20C28 10 18 4 18 4Z" fill="#a78bfa" opacity="0.3" />
+                    <path d="M18 6L14 16L18 14L22 16Z" fill="#a78bfa" />
+                    <path d="M13 18Q18 24 23 18" stroke="#a78bfa" stroke-width="1.5" fill="none" />
+                    <circle cx="18" cy="28" r="2" fill="#a78bfa" opacity="0.5" />
+                </svg>
+                Verse<em>craft</em>
+            </a>
+
+            <div class="vc-nav-links">
+                <a class="vc-nav-link" asp-controller="Home" asp-action="Index">Poems &amp; Poets</a>
+                <a class="vc-nav-link" asp-controller="Writers" asp-action="Index">Writers</a>
+                <a class="vc-nav-link" asp-controller="About" asp-action="Index">About Us</a>
+            </div>
+
+            <div class="vc-nav-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="vc-cart-btn" asp-controller="Cart" asp-action="Index" title="Cart">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <path d="M16 10a4 4 0 01-8 0" />
+                        </svg>
+                    </a>
+
+                    <div class="vc-user-menu">
+                        @{
+                            var navUser = await _userManager.GetUserAsync(User);
+                        }
+                        <button class="vc-user-btn" onclick="toggleMenu(this)">
+                            @if (navUser != null && !string.IsNullOrEmpty(navUser.ProfileImagePath))
+                            {
+                                <img src="@navUser.ProfileImagePath" class="vc-avatar nav-avatar-img" alt="@navUser.UserName" />
+                            }
+                            else
+                            {
+                                <span class="vc-avatar">@User.Identity.Name?[0].ToString().ToUpper()</span>
+                            }
+                            <span class="vc-username">@User.Identity?.Name</span>
+                            <span class="vc-chevron">▾</span>
+                        </button>
+
+                        <div class="vc-dropdown">
+                            <a class="vc-dropdown-item" asp-controller="Profile" asp-action="Index">
+                                <span>👤</span> My Profile
+                            </a>
+                            @if (!User.IsInRole("Admin"))
+                            {
+                                <a class="vc-dropdown-item" asp-controller="Orders" asp-action="Index">
+                                    <span>📦</span> My Orders
+                                </a>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="vc-dropdown-divider"></div>
+                                <a class="vc-dropdown-item admin-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    <span>⚙️</span> Admin Panel
+                                </a>
+                            }
+                            <div class="vc-dropdown-divider"></div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="vc-dropdown-item logout-item">
+                                    <span>↩</span> Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="vc-btn vc-btn-outline" asp-controller="Account" asp-action="Login">Sign In</a>
+                    <a class="vc-btn vc-btn-solid" asp-controller="Account" asp-action="Register">Join Free</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="vc-toast toast-success">✓ @TempData["Success"]</div>
+    }
+    @if (TempData["Warning"] != null)
+    {
+        <div class="vc-toast toast-warning">⚠ @TempData["Warning"]</div>
+    }
+    @if (TempData["Info"] != null)
+    {
+        <div class="vc-toast toast-info">ℹ @TempData["Info"]</div>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="vc-footer">
+        <div class="vc-footer-inner">
+            <div class="vc-footer-brand">
+                <span style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#a78bfa">
+                    Verse<em style="color:#c084fc">craft</em>
+                </span>
+                <p style="font-family:'Crimson Pro',serif;font-style:italic;color:#6b7280;margin-top:6px">
+                    "Words are, of course, the most powerful drug used by mankind." — Rudyard Kipling
+                </p>
+            </div>
+            <div class="vc-footer-links">
+                <a asp-controller="About" asp-action="Index">About Us</a>
+                <a asp-controller="Writers" asp-action="Index">Writers</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Contact</a>
+            </div>
+            <p style="color:#4b5563;font-size:.8rem;margin-top:1rem">
+                © @DateTime.Now.Year Versecraft. Created by Rey Lendon. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,210 @@
+@using Versecraft.Controllers
+@using Versecraft.Models
+@model WriterGroup
+@{
+    ViewData["Title"] = Model.AuthorName;
+    var initials = string.Concat(Model.AuthorName.Split(' ').Take(2).Select(w => w[0].ToString()));
+}
+
+<div class="writer-detail-page">
+
+    <!-- BACK LINK -->
+    <div class="writer-back-bar">
+        <a asp-controller="Writers" asp-action="Index" class="back-link">← Back to Writers</a>
+    </div>
+
+    <!-- AUTHOR HEADER BANNER -->
+    <div class="writer-banner">
+        <div class="writer-banner-bg"></div>
+        <div class="writer-banner-content">
+            <div class="writer-banner-avatar">
+                @if (!string.IsNullOrEmpty(Model.AuthorImagePath))
+                {
+                    <img src="@Model.AuthorImagePath" alt="@Model.AuthorName" />
+                }
+                else
+                {
+                    <span>@initials</span>
+                }
+            </div>
+            <div class="writer-banner-info">
+                <div class="writer-banner-eyebrow">✦ Author Profile</div>
+                <h1 class="writer-banner-name">@Model.AuthorName</h1>
+                @if (!string.IsNullOrEmpty(Model.AuthorDates))
+                {
+                    <div class="writer-banner-dates">@Model.AuthorDates</div>
+                }
+                <div class="writer-banner-stats">
+                    <span>@Model.Works.Count work@(Model.Works.Count != 1 ? "s" : "") in collection</span>
+                    <span class="stat-dot">·</span>
+                    @foreach (var type in Model.Works.Select(w => w.Type).Distinct())
+                    {
+                        <span class="type-badge badge-@type.ToString().ToLower()" style="position:static;display:inline-block;margin:0 2px">@type</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT: LEFT = WORKS, RIGHT = AUTHOR BIO/IMAGE -->
+    <div class="writer-detail-body">
+
+        <!-- LEFT: WORKS LIST -->
+        <div class="writer-works-col">
+            <div class="works-col-header">
+                <h2 class="works-col-title">Works by <em>@Model.AuthorName.Split(' ').Last()</em></h2>
+                <span class="works-col-count">@Model.Works.Count piece@(Model.Works.Count != 1 ? "s" : "")</span>
+            </div>
+
+            <div class="works-list">
+                @foreach (var work in Model.Works)
+                {
+                    <div class="work-item">
+                        <div class="work-item-left">
+                            <div class="work-icon">
+                                @(work.Type == ProductType.Poem ? "📜" : work.Type == ProductType.Poet ? "🖋" : "📚")
+                            </div>
+                        </div>
+                        <div class="work-item-body">
+                            <div class="work-item-top">
+                                <span class="type-badge badge-@work.Type.ToString().ToLower()" style="position:static;display:inline-block;margin-bottom:6px">@work.Type</span>
+                            </div>
+                            <div class="work-item-title">@work.Title</div>
+                            @if (!string.IsNullOrEmpty(work.Description))
+                            {
+                                <div class="work-item-desc">"@work.Description"</div>
+                            }
+                            <div class="work-item-footer">
+                                <span class="work-item-price">₱@work.Price.ToString("N2")</span>
+                                @if (User.Identity!.IsAuthenticated && !User.IsInRole("Admin"))
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@work.Id" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                        <button type="submit" class="add-cart-btn" style="padding:6px 14px;font-size:.78rem">Add to Cart</button>
+                                    </form>
+                                }
+                                else if (!User.Identity!.IsAuthenticated)
+                                {
+                                    <a asp-controller="Account" asp-action="Login" class="add-cart-btn" style="padding:6px 14px;font-size:.78rem">Sign In to Buy</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- RIGHT: AUTHOR STICKY PANEL -->
+        <aside class="writer-sidebar">
+            <!-- Large author portrait -->
+            <div class="sidebar-portrait">
+                @if (!string.IsNullOrEmpty(Model.AuthorImagePath))
+                {
+                    <img src="@Model.AuthorImagePath" alt="@Model.AuthorName" class="sidebar-portrait-img" />
+                }
+                else
+                {
+                    <div class="sidebar-portrait-placeholder">@initials</div>
+                }
+                <div class="sidebar-portrait-caption">@Model.AuthorName</div>
+            </div>
+
+            <!-- Description from first work -->
+            @{
+                var firstWork = Model.Works.FirstOrDefault();
+            }
+            @if (firstWork != null)
+            {
+                <div class="sidebar-about">
+                    <div class="sidebar-about-label">About the Work</div>
+                    <div class="sidebar-about-title">@firstWork.Title</div>
+                    @if (!string.IsNullOrEmpty(firstWork.Description))
+                    {
+                        <div class="sidebar-about-desc">@firstWork.Description</div>
+                    }
+                </div>
+            }
+
+            <!-- Quick stats -->
+            <div class="sidebar-stats">
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value">@Model.Works.Count</div>
+                    <div class="sidebar-stat-label">Works</div>
+                </div>
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value">@Model.Works.Select(w => w.Type).Distinct().Count()</div>
+                    <div class="sidebar-stat-label">Categories</div>
+                </div>
+                <div class="sidebar-stat">
+                    <div class="sidebar-stat-value">₱@Model.Works.Min(w => w.Price).ToString("N0")</div>
+                    <div class="sidebar-stat-label">From</div>
+                </div>
+            </div>
+
+            <a asp-controller="Home" asp-action="Index" class="btn-full" style="display:block;text-align:center;margin-top:1rem;text-decoration:none">
+                Browse All Works
+            </a>
+        </aside>
+
+    </div>
+</div>
+
+<style>
+.writer-detail-page{max-width:1200px;margin:0 auto;padding:0 2rem 4rem}
+.writer-back-bar{padding:1.5rem 0 0;margin-bottom:.5rem}
+
+/* Banner */
+.writer-banner{background:linear-gradient(135deg,#1e1128,#2d1b69,#1e1128);border-radius:14px;padding:2.5rem;margin-bottom:2.5rem;position:relative;overflow:hidden;animation:fadeInUp .4s ease}
+.writer-banner-bg{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%238b5cf6' opacity='0.15'/%3E%3C/svg%3E");background-size:60px}
+.writer-banner-content{display:flex;align-items:center;gap:2rem;position:relative;z-index:1;flex-wrap:wrap}
+.writer-banner-avatar{width:110px;height:110px;border-radius:50%;border:3px solid var(--violet-400);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(139,92,246,.15)}
+.writer-banner-avatar img{width:100%;height:100%;object-fit:cover}
+.writer-banner-avatar span{font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--violet-300);font-weight:700}
+.writer-banner-eyebrow{font-family:'Crimson Pro',serif;font-style:italic;color:var(--violet-400);font-size:.88rem;letter-spacing:.1em;margin-bottom:.5rem}
+.writer-banner-name{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--violet-200);line-height:1.1;margin-bottom:.5rem}
+.writer-banner-dates{font-family:'Crimson Pro',serif;font-style:italic;color:#a78bfa;font-size:1rem;margin-bottom:.75rem}
+.writer-banner-stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:#9d8ec4}
+.stat-dot{color:var(--violet-400)}
+
+/* Main layout */
+.writer-detail-body{display:grid;grid-template-columns:1fr 320px;gap:2.5rem;align-items:start}
+
+/* Works list */
+.works-col-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid var(--cream-dark)}
+.works-col-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--ink)}
+.works-col-title em{color:var(--violet-600);font-style:italic}
+.works-col-count{font-size:.82rem;color:var(--text-muted)}
+.works-list{display:flex;flex-direction:column;gap:1.25rem}
+
+.work-item{display:flex;gap:1rem;background:var(--white);border:1px solid var(--cream-dark);border-radius:10px;padding:1.25rem;transition:all .25s;animation:fadeInUp .4s ease both}
+.work-item:hover{border-color:var(--violet-300);box-shadow:0 6px 24px var(--shadow);transform:translateX(4px)}
+.work-item-left{flex-shrink:0}
+.work-icon{width:44px;height:44px;background:linear-gradient(135deg,#1e1128,#3b0764);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.work-item-body{flex:1}
+.work-item-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:.5rem}
+.work-item-desc{font-family:'Crimson Pro',serif;font-style:italic;font-size:.92rem;color:var(--text-muted);line-height:1.6;margin-bottom:.75rem;border-left:2px solid var(--violet-200);padding-left:.75rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.work-item-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.work-item-price{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--violet-600)}
+
+/* Sidebar */
+.writer-sidebar{position:sticky;top:90px}
+.sidebar-portrait{background:linear-gradient(160deg,#1e1128,#3b0764);border-radius:12px;overflow:hidden;margin-bottom:1.25rem;position:relative}
+.sidebar-portrait-img{width:100%;height:280px;object-fit:cover;object-position:center top;display:block}
+.sidebar-portrait-placeholder{height:280px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:rgba(196,181,253,.3);font-weight:700}
+.sidebar-portrait-caption{position:absolute;bottom:0;left:0;right:0;padding:.75rem 1rem;background:linear-gradient(to top,rgba(30,17,40,.95),transparent);font-family:'Playfair Display',serif;font-style:italic;font-size:.88rem;color:var(--violet-300);text-align:center}
+.sidebar-about{background:var(--white);border:1px solid var(--cream-dark);border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+.sidebar-about-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:500;margin-bottom:.5rem}
+.sidebar-about-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--ink);margin-bottom:.5rem}
+.sidebar-about-desc{font-family:'Crimson Pro',serif;font-style:italic;font-size:.88rem;color:var(--text-muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sidebar-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:.5rem}
+.sidebar-stat{background:var(--violet-50);border:1px solid var(--violet-100);border-radius:8px;padding:.75rem;text-align:center}
+.sidebar-stat-value{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--violet-700);font-weight:600}
+.sidebar-stat-label{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+@@media(max-width:780px){
+  .writer-detail-body{grid-template-columns:1fr}
+  .writer-sidebar{position:static}
+}
+</style>

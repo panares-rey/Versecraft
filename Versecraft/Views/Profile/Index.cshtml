@@ -1,0 +1,118 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "My Profile"; }
+
+<div class="profile-page">
+    <div class="profile-header-card">
+        <div class="profile-avatar-big">
+            @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+            {
+                <img src="@Model.ProfileImagePath" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />
+            }
+            else
+            {
+                @(Model.UserName.Length > 0 ? Model.UserName[0].ToString().ToUpper() : "U")
+            }
+        </div>
+        <div>
+            <div class="profile-name">@Model.UserName</div>
+            <div class="profile-email">@Model.Email</div>
+            @if (User.IsInRole("Admin"))
+            {
+                <span class="admin-badge-sm" style="margin-top:6px;display:inline-block">⚡ Administrator</span>
+            }
+        </div>
+    </div>
+
+    <div class="profile-tabs" id="profile-tab-bar">
+        <button class="profile-tab active" onclick="switchTab('info',this)">Edit Profile</button>
+        <button class="profile-tab" onclick="switchTab('password',this)">Change Password</button>
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div id="tab-info" class="profile-card">
+        <div class="profile-card-header">Profile Information</div>
+        <form asp-action="Index" method="post" enctype="multipart/form-data" class="profile-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert-error"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="UserName" class="form-label"></label>
+                    <input asp-for="UserName" class="form-input" />
+                    <span asp-validation-for="UserName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-input" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-input" placeholder="Optional" />
+            </div>
+            <div class="form-group">
+                <label asp-for="Bio" class="form-label"></label>
+                <textarea asp-for="Bio" class="form-input" rows="3" placeholder="Tell us about your love of poetry…" style="resize:vertical"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Profile Photo</label>
+                <input asp-for="ProfileImage" type="file" accept="image/*" class="form-input" />
+                @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                {
+                    <img src="@Model.ProfileImagePath" alt="Current" style="width:60px;height:60px;border-radius:50%;margin-top:8px;border:2px solid var(--violet-300)" />
+                }
+            </div>
+            <button type="submit" class="btn-full">Save Changes</button>
+        </form>
+    </div>
+
+    <!-- CHANGE PASSWORD -->
+    <div id="tab-password" class="profile-card" style="display:none">
+        <div class="profile-card-header">Change Password</div>
+        <form asp-action="ChangePassword" method="post" class="profile-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert-error"></div>
+            <div class="form-group">
+                <label asp-for="@(new ChangePasswordViewModel().CurrentPassword)" class="form-label">Current Password</label>
+                <input name="CurrentPassword" type="password" class="form-input" placeholder="••••••••" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input name="NewPassword" type="password" class="form-input" placeholder="Min. 6 characters" id="new-pw" oninput="pwStrength(this.value,'p')" />
+                <div class="strength-bar" id="p-bar">
+                    <div class="sb" id="p1"></div><div class="sb" id="p2"></div>
+                    <div class="sb" id="p3"></div><div class="sb" id="p4"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input name="ConfirmPassword" type="password" class="form-input" placeholder="Repeat new password" />
+            </div>
+            <button type="submit" class="btn-full">Update Password</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+    function switchTab(tab, btn) {
+        document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-info').style.display = tab === 'info' ? 'block' : 'none';
+        document.getElementById('tab-password').style.display = tab === 'password' ? 'block' : 'none';
+    }
+    function pwStrength(v, prefix) {
+        let s = 0;
+        if (v.length >= 6) s++;
+        if (v.length >= 10) s++;
+        if (/[A-Z]/.test(v) && /[0-9]/.test(v)) s++;
+        if (/[!@@#$%^&*]/.test(v)) s++;
+        const cls = s<=1?'sb-weak':s<=2?'sb-medium':'sb-strong';
+        ['1','2','3','4'].forEach((n,i) => {
+            const el = document.getElementById(prefix+n);
+            if(el) el.className = 'sb' + (i < s ? ' '+cls : '');
+        });
+    }
+    </script>
+}

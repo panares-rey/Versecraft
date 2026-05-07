@@ -1,0 +1,49 @@
+@model CartViewModel
+@{ ViewData["Title"] = "Your Cart"; }
+
+<div class="vc-main" style="max-width:800px">
+    <h1 class="page-title">Your <span>Collection</span></h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">🛒</div>
+            <p>Your cart is empty. Browse our literary collection.</p>
+            <a asp-controller="Home" asp-action="Index" class="vc-btn vc-btn-gold" style="margin-top:1rem">Browse Works</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="cart-items-list">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-item-row">
+                        <div class="cart-item-icon">
+                            @(item.Product.Type == ProductType.Poem ? "📜" : item.Product.Type == ProductType.Poet ? "🖋" : "📚")
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">@item.Product.Title</div>
+                            <div class="cart-item-author">@item.Product.AuthorName</div>
+                            <span class="type-badge badge-@item.Product.Type.ToString().ToLower()" style="position:static;display:inline-block;margin-top:4px">@item.Product.Type</span>
+                        </div>
+                        <div class="cart-item-price">₱@item.Product.Price.ToString("N2")</div>
+                        <form asp-action="Remove" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <button type="submit" class="btn-remove" title="Remove">✕</button>
+                        </form>
+                    </div>
+                }
+            </div>
+            <div class="cart-summary-box">
+                <div class="summary-title">Order Summary</div>
+                <div class="summary-row"><span>Subtotal (@Model.ItemCount items)</span><span>₱@Model.Total.ToString("N2")</span></div>
+                <div class="summary-row"><span>Delivery</span><span class="text-green">Free</span></div>
+                <div class="summary-total"><span>Total</span><span>₱@Model.Total.ToString("N2")</span></div>
+                <a asp-controller="Orders" asp-action="Checkout" class="btn-full" style="display:block;text-align:center;text-decoration:none;margin-top:1rem">Proceed to Checkout →</a>
+                <a asp-controller="Home" asp-action="Index" class="btn-full" style="display:block;text-align:center;text-decoration:none;margin-top:0.75rem;background:transparent;color:var(--text-muted);border:1px solid var(--border)">← Continue Shopping</a>
+            </div>
+        </div>
+    }
+</div>

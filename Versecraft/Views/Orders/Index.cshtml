@@ -1,0 +1,59 @@
+@model IEnumerable<Order>
+@{ ViewData["Title"] = "My Orders"; }
+<div class="vc-main" style="max-width:820px">
+    <h1 class="page-title">My <span>Orders</span></h1>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📦</div>
+            <p>No orders yet. Start your collection!</p>
+            <a asp-controller="Home" asp-action="Index" class="vc-btn vc-btn-gold" style="margin-top:1rem">Browse Works</a>
+        </div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            int step = order.Status switch { OrderStatus.Processing=>1, OrderStatus.Confirmed=>2, OrderStatus.Shipped=>3, OrderStatus.Delivered=>4, _=>0 };
+            <div class="order-card">
+                <div class="order-card-header">
+                    <div>
+                        <div class="order-id">@order.OrderNumber</div>
+                        <div class="order-date">Placed @order.PlacedAt.ToString("MMM d, yyyy")</div>
+                    </div>
+                    <span class="order-status status-@order.Status.ToString().ToLower()">@order.Status</span>
+                </div>
+                <div class="order-card-body">
+                    @foreach (var item in order.Items)
+                    {
+                        <div class="order-item-line">
+                            <span>@item.ProductTitle</span>
+                            <span style="color:var(--text-muted)">₱@item.UnitPrice.ToString("N2")</span>
+                        </div>
+                    }
+                    <div class="order-total-line">
+                        <span>Total</span><span>₱@order.TotalAmount.ToString("N2")</span>
+                    </div>
+                    <div style="margin-top:6px;font-size:0.78rem;color:var(--text-muted)">
+                        📍 @order.DeliveryAddress, @order.City &nbsp;|&nbsp;
+                        📅 Est. @order.EstimatedDelivery?.ToString("MMM d") · @order.DeliveryTimeWindow
+                    </div>
+                </div>
+                <!-- Tracking bar -->
+                <div class="track-bar">
+                    @{ var labels = new[]{"Ordered","Processing","Shipped","Delivered"}; }
+                    @for (int i = 0; i < labels.Length; i++)
+                    {
+                        string dotClass = i < step ? "done" : i == step-1 ? "active" : "pending";
+                        <div class="track-step">
+                            <div class="track-dot @dotClass">@(i < step ? "✓" : (i+1).ToString())</div>
+                            <div class="track-label">@labels[i]</div>
+                        </div>
+                        if (i < labels.Length - 1) { <div class="track-line @(i < step-1?"done":"")"></div> }
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

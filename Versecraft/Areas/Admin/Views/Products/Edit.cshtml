@@ -1,0 +1,64 @@
+@model AdminProductViewModel
+@{ ViewData["Title"] = "Edit Product"; Layout = "_Layout"; }
+
+<div class="admin-page-header">
+    <div><h1 class="admin-title">Edit Product</h1><p class="admin-subtitle">Update the product details below</p></div>
+    <a asp-action="Index" class="btn-edit" style="padding:9px 18px">← Back to Products</a>
+</div>
+
+<div class="admin-card" style="max-width:720px">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="add-product-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="alert-error"></div>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-input" />
+                <span asp-validation-for="Title" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" class="form-input" asp-items="Html.GetEnumSelectList<ProductType>()"></select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="AuthorName" class="form-label"></label>
+                <input asp-for="AuthorName" class="form-input" />
+                <span asp-validation-for="AuthorName" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AuthorDates" class="form-label"></label>
+                <input asp-for="AuthorDates" class="form-input" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-input" rows="3" style="resize:vertical"></textarea>
+        </div>
+        <div class="form-group">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-input" type="number" step="0.01" min="0.01" />
+            <span asp-validation-for="Price" class="field-error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="AuthorImage" class="form-label">Author Photo (leave blank to keep current)</label>
+            <input asp-for="AuthorImage" type="file" accept="image/*" class="form-input" />
+            @if (!string.IsNullOrEmpty(Model.AuthorImagePath))
+            {
+                <img src="@Model.AuthorImagePath" alt="Current" style="width:60px;height:60px;border-radius:50%;margin-top:8px;object-fit:cover;border:2px solid var(--violet-300)" />
+                <span style="font-size:0.78rem;color:var(--text-muted);margin-left:8px">Current photo</span>
+            }
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px">
+            <input asp-for="IsActive" type="checkbox" style="width:auto" />
+            <label asp-for="IsActive" style="margin:0;font-size:0.88rem">Active (visible to shoppers)</label>
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:0.5rem">
+            <button type="submit" class="btn-full" style="margin-top:0">Update Product</button>
+            <a asp-action="Index" class="btn-full" style="margin-top:0;background:transparent;color:var(--text-muted);border:1px solid var(--border);text-align:center;text-decoration:none">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

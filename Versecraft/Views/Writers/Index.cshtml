@@ -1,0 +1,102 @@
+@using Versecraft.Controllers
+@model List<WriterGroup>
+@{
+    ViewData["Title"] = "Writers";
+}
+
+<!-- WRITERS HERO -->
+<section class="writers-hero">
+    <div class="writers-hero-inner">
+        <div class="writers-hero-eyebrow">✦ Meet the Voices Behind the Verses ✦</div>
+        <h1 class="writers-hero-title">The <em>Writers</em></h1>
+        <p class="writers-hero-sub">Explore the poets and authors whose words have shaped literature. Browse their works, discover their stories.</p>
+    </div>
+    <div class="writers-hero-ornament">
+        <div class="ornament-line"></div>
+        <div class="ornament-diamond"></div>
+        <span style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--violet-400);font-size:.9rem;white-space:nowrap">@Model.Count authors</span>
+        <div class="ornament-diamond"></div>
+        <div class="ornament-line"></div>
+    </div>
+</section>
+
+<!-- WRITERS GRID -->
+<div class="vc-main">
+    <div class="writers-grid">
+        @foreach (var writer in Model)
+        {
+            var slug = Uri.EscapeDataString(writer.AuthorName);
+            var initials = string.Concat(writer.AuthorName.Split(' ').Take(2).Select(w => w[0].ToString()));
+
+            <a class="writer-card" asp-controller="Writers" asp-action="Detail" asp-route-name="@slug">
+                <!-- Author image top -->
+                <div class="writer-card-image">
+                    @if (!string.IsNullOrEmpty(writer.AuthorImagePath))
+                    {
+                        <img src="@writer.AuthorImagePath" alt="@writer.AuthorName" class="writer-img" />
+                    }
+                    else
+                    {
+                        <div class="writer-initials">@initials</div>
+                    }
+                    <div class="writer-works-count">@writer.Works.Count work@(writer.Works.Count != 1 ? "s" : "")</div>
+                </div>
+
+                <!-- Author info -->
+                <div class="writer-card-body">
+                    <div class="writer-name">@writer.AuthorName</div>
+                    @if (!string.IsNullOrEmpty(writer.AuthorDates))
+                    {
+                        <div class="writer-dates">@writer.AuthorDates</div>
+                    }
+
+                    <!-- Work type badges -->
+                    <div class="writer-badges">
+                        @foreach (var type in writer.Works.Select(w => w.Type).Distinct())
+                        {
+                            <span class="type-badge badge-@type.ToString().ToLower()" style="position:static;display:inline-block;margin:2px">@type</span>
+                        }
+                    </div>
+
+                    <!-- Latest work excerpt -->
+                    @{
+                        var latest = writer.Works.FirstOrDefault();
+                    }
+                    @if (latest != null && !string.IsNullOrEmpty(latest.Description))
+                    {
+                        <div class="writer-excerpt">"@latest.Description"</div>
+                    }
+
+                    <div class="writer-cta">View Works →</div>
+                </div>
+            </a>
+        }
+    </div>
+</div>
+
+<style>
+.writers-hero{background:linear-gradient(135deg,#1e1128 0%,#2d1b69 50%,#1e1128 100%);padding:4rem 2.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.writers-hero::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1' fill='%238b5cf6' opacity='0.15'/%3E%3C/svg%3E");background-size:40px 40px}
+.writers-hero-inner{position:relative;z-index:1}
+.writers-hero-eyebrow{font-family:'Crimson Pro',serif;font-style:italic;color:var(--violet-300);font-size:1rem;letter-spacing:.1em;margin-bottom:.75rem;animation:fadeInUp .5s ease both}
+.writers-hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);color:var(--violet-200);line-height:1.1;margin-bottom:1rem;animation:fadeInUp .5s .1s ease both}
+.writers-hero-title em{color:var(--plum-200);font-style:italic}
+.writers-hero-sub{font-family:'Crimson Pro',serif;color:#a78bfa;font-size:1.1rem;max-width:520px;margin:0 auto;line-height:1.7;animation:fadeInUp .5s .2s ease both}
+.writers-hero-ornament{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2rem;position:relative;z-index:1;animation:fadeIn .8s .3s ease both}
+
+/* Writers Grid */
+.writers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2rem}
+.writer-card{background:var(--white);border:1px solid var(--cream-dark);border-radius:12px;overflow:hidden;transition:all .3s;animation:fadeInUp .5s ease both;text-decoration:none;color:inherit;display:block}
+.writer-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px var(--shadow);border-color:var(--violet-300)}
+.writer-card-image{width:100%;height:220px;background:linear-gradient(160deg,#1e1128,#3b0764,#2d1b69);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.writer-img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.writer-initials{font-family:'Playfair Display',serif;font-size:3.5rem;color:rgba(196,181,253,.4);font-weight:700;letter-spacing:-.02em}
+.writer-works-count{position:absolute;bottom:10px;right:12px;background:rgba(30,17,40,.85);color:var(--violet-300);font-size:.72rem;font-weight:500;padding:3px 10px;border-radius:20px;backdrop-filter:blur(4px);border:1px solid rgba(139,92,246,.3)}
+.writer-card-body{padding:1.25rem}
+.writer-name{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--ink);margin-bottom:2px;line-height:1.2}
+.writer-dates{font-family:'Crimson Pro',serif;font-style:italic;font-size:.88rem;color:var(--text-muted);margin-bottom:.75rem}
+.writer-badges{margin-bottom:.75rem;display:flex;flex-wrap:wrap;gap:4px}
+.writer-excerpt{font-family:'Crimson Pro',serif;font-style:italic;font-size:.88rem;color:var(--text-muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.75rem;border-left:2px solid var(--violet-200);padding-left:.75rem}
+.writer-cta{font-size:.82rem;font-weight:500;color:var(--violet-600);letter-spacing:.03em;transition:color .2s}
+.writer-card:hover .writer-cta{color:var(--violet-800)}
+</style>

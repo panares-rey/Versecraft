@@ -1,0 +1,35 @@
+@model IEnumerable<AdminUserViewModel>
+@{ ViewData["Title"] = "Users"; Layout = "_Layout"; }
+
+<div class="admin-page-header">
+    <div><h1 class="admin-title">Registered Users</h1><p class="admin-subtitle">All user accounts on the platform</p></div>
+</div>
+
+<div class="admin-card">
+    <table class="admin-table">
+        <thead><tr><th>Username</th><th>Email</th><th>Full Name</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <div class="vc-avatar" style="width:30px;height:30px;font-size:0.75rem;flex-shrink:0">@u.UserName[0].ToString().ToUpper()</div>
+                        <span style="font-family:'Playfair Display',serif">@u.UserName</span>
+                    </div>
+                </td>
+                <td>@u.Email</td>
+                <td>@(u.FullName ?? "—")</td>
+                <td>
+                    @foreach (var r in u.Roles)
+                    {
+                        <span class="@(r=="Admin"?"admin-badge-sm":"order-status status-delivered")" style="display:inline-block">@r</span>
+                    }
+                </td>
+                <td>@u.OrderCount</td>
+                <td>@u.JoinedAt.ToString("MMM d, yyyy")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

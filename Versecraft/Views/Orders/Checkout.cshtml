@@ -1,0 +1,117 @@
+@model CheckoutViewModel
+@{ ViewData["Title"] = "Checkout"; }
+
+<div class="vc-main" style="max-width:900px">
+    <h1 class="page-title">Secure <span>Checkout</span></h1>
+
+    <div class="checkout-layout">
+        <!-- LEFT: FORM -->
+        <div class="checkout-form-col">
+            <!-- Step indicator -->
+            <div class="step-bar">
+                <div class="step-item active"><div class="step-dot">1</div><span>Delivery</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-dot">2</div><span>Payment</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-dot">3</div><span>Confirm</span></div>
+            </div>
+
+            <!-- Delivery estimate -->
+            <div class="delivery-box">
+                <div class="delivery-label">Estimated Delivery</div>
+                <div class="delivery-date">@Model.EstimatedDelivery.ToString("dddd, MMMM d, yyyy")</div>
+                <div class="delivery-window">Expected between @Model.DeliveryTimeWindow</div>
+            </div>
+
+            <form asp-action="Checkout" method="post" id="checkout-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="EstimatedDelivery" />
+                <input type="hidden" asp-for="DeliveryTimeWindow" />
+                <div asp-validation-summary="All" class="alert-error"></div>
+
+                <div class="checkout-section-title">Delivery Information</div>
+                <div class="form-group">
+                    <label asp-for="RecipientName" class="form-label"></label>
+                    <input asp-for="RecipientName" class="form-input" placeholder="As on delivery ID" />
+                    <span asp-validation-for="RecipientName" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DeliveryAddress" class="form-label"></label>
+                    <textarea asp-for="DeliveryAddress" class="form-input" rows="2" placeholder="Street, Barangay, City, Province"></textarea>
+                    <span asp-validation-for="DeliveryAddress" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-input" placeholder="City" />
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ZipCode" class="form-label"></label>
+                        <input asp-for="ZipCode" class="form-input" placeholder="ZIP" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-input" placeholder="+63 9XX XXX XXXX" />
+                    <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                </div>
+
+                <div class="checkout-section-title" style="margin-top:1.5rem">Payment Method</div>
+                <div class="form-group">
+                    <select asp-for="PaymentMethod" class="form-input" id="payment-method" onchange="toggleCardFields(this.value)">
+                        <option value="CashOnDelivery">Cash on Delivery</option>
+                        <option value="GCash">GCash</option>
+                        <option value="CreditCard">Credit / Debit Card</option>
+                        <option value="Maya">Maya</option>
+                    </select>
+                </div>
+                <div id="card-fields" style="display:none">
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input asp-for="CardNumber" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Expiry</label>
+                            <input asp-for="CardExpiry" class="form-input" placeholder="MM/YY" maxlength="5" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input asp-for="CardCvv" class="form-input" placeholder="123" maxlength="3" />
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-full" style="margin-top:1.5rem">
+                    Place Order — ₱@Model.Cart?.Total.ToString("N2")
+                </button>
+                <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem">🔒 Your payment info is secure and encrypted</p>
+            </form>
+        </div>
+
+        <!-- RIGHT: SUMMARY -->
+        <div class="cart-summary-box">
+            <div class="summary-title">Your Items</div>
+            @foreach (var item in Model.Cart!.Items)
+            {
+                <div class="summary-item-row">
+                    <span>@item.Product.Title</span>
+                    <span>₱@item.Product.Price.ToString("N2")</span>
+                </div>
+            }
+            <div class="summary-divider"></div>
+            <div class="summary-row"><span>Subtotal</span><span>₱@Model.Cart.Total.ToString("N2")</span></div>
+            <div class="summary-row"><span>Delivery</span><span class="text-green">Free</span></div>
+            <div class="summary-total"><span>Total</span><span>₱@Model.Cart.Total.ToString("N2")</span></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+    function toggleCardFields(val) {
+        document.getElementById('card-fields').style.display = val === 'CreditCard' ? 'block' : 'none';
+    }
+    </script>
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Versecraft Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+
+<div class="admin-wrap">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-brand">
+            <a href="/" style="text-decoration:none">
+                <span style="font-family:'Playfair Display',serif;font-size:1.1rem;color:#a78bfa">Verse<em style="color:#c084fc">craft</em></span>
+            </a>
+            <span class="admin-badge-sm">Admin</span>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="admin-nav-section">Overview</div>
+            <a class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString()=="Dashboard"?"active":"")"
+               asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <span>📊</span> Dashboard
+            </a>
+
+            <div class="admin-nav-section">Catalog</div>
+            <a class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString()=="Products"?"active":"")"
+               asp-area="Admin" asp-controller="Products" asp-action="Index">
+                <span>📚</span> Products
+            </a>
+            <a class="admin-nav-item" asp-area="Admin" asp-controller="Products" asp-action="Create">
+                <span>➕</span> Add Product
+            </a>
+
+            <div class="admin-nav-section">Management</div>
+            <a class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString()=="Orders"?"active":"")"
+               asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                <span>📦</span> Orders
+            </a>
+            <a class="admin-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString()=="Users"?"active":"")"
+               asp-area="Admin" asp-controller="Users" asp-action="Index">
+                <span>👥</span> Users
+            </a>
+
+            <div class="admin-nav-section">Account</div>
+            <a class="admin-nav-item" asp-controller="Profile" asp-action="Index" asp-area="">
+                <span>👤</span> My Profile
+            </a>
+            <form asp-controller="Account" asp-action="Logout" asp-area="" method="post" style="margin:0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="admin-nav-item logout-nav" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
+                    <span>↩</span> Sign Out
+                </button>
+            </form>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="admin-content">
+        <!-- Top bar -->
+        <div class="admin-topbar">
+            <div style="font-size:0.85rem;color:#6b7280">
+                @if (TempData["Success"] != null)
+                {
+                    <span class="admin-inline-toast">✓ @TempData["Success"]</span>
+                }
+            </div>
+            <div class="admin-user-info">
+                <span class="vc-avatar" style="width:30px;height:30px;font-size:0.78rem">@User.Identity?.Name?[0].ToString().ToUpper()</span>
+                <span style="font-size:0.85rem;color:#d1d5db">@User.Identity?.Name</span>
+            </div>
+        </div>
+
+        <div class="admin-page">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

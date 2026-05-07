@@ -1,0 +1,113 @@
+@model ProductIndexViewModel
+@{
+    ViewData["Title"] = "Literary Marketplace";
+}
+
+<!-- HERO -->
+<section class="vc-hero">
+    <div class="hero-eyebrow">✦ The World's Finest Literary Marketplace ✦</div>
+    <h1 class="hero-title">Where Words Become <em>Treasures</em></h1>
+    <p class="hero-subtitle">Discover, collect, and own extraordinary poems and the stories of the poets who breathed them into existence.</p>
+    <div class="hero-cta">
+        <a href="#products" class="vc-btn vc-btn-gold">Browse Collection</a>
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a asp-controller="Account" asp-action="Register" class="vc-btn vc-btn-ghost">Become a Collector</a>
+        }
+    </div>
+    <div class="hero-ornament">
+        <div class="ornament-line"></div><div class="ornament-diamond"></div><div class="ornament-line"></div>
+    </div>
+</section>
+
+<!-- SEARCH & FILTER -->
+<div class="vc-search-bar">
+    <form method="get" asp-action="Index" class="search-form">
+        <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="vc-search-input" type="text" name="search" value="@Model.SearchQuery" placeholder="Search by poem or poet…" />
+        </div>
+        <div class="filter-tabs">
+            <a class="filter-tab @(string.IsNullOrEmpty(Model.Filter)?"active":"")" href="@Url.Action("Index","Home",new{search=Model.SearchQuery})">All</a>
+            <a class="filter-tab @(Model.Filter=="Poem"?"active":"")" href="@Url.Action("Index","Home",new{search=Model.SearchQuery,filter="Poem"})">Poems</a>
+            <a class="filter-tab @(Model.Filter=="Poet"?"active":"")" href="@Url.Action("Index","Home",new{search=Model.SearchQuery,filter="Poet"})">Poets</a>
+            <a class="filter-tab @(Model.Filter=="Anthology"?"active":"")" href="@Url.Action("Index","Home",new{search=Model.SearchQuery,filter="Anthology"})">Anthologies</a>
+        </div>
+    </form>
+</div>
+
+<!-- PRODUCTS -->
+<div class="vc-main" id="products">
+    <div class="section-header">
+        <h2 class="section-title">Literary <span>Collection</span></h2>
+        <span class="section-count">@Model.TotalCount works</span>
+    </div>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📜</div>
+            <p>No works found. Try a different search.</p>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var p in Model.Products)
+            {
+                <div class="product-card">
+                    <div class="card-image">
+                        @if (!string.IsNullOrEmpty(p.AuthorImagePath))
+                        {
+                            <img src="@p.AuthorImagePath" alt="@p.AuthorName" class="card-img" />
+                        }
+                        else
+                        {
+                            <div class="card-img-placeholder">
+                                <span class="card-icon">@(p.Type == ProductType.Poem ? "📜" : p.Type == ProductType.Poet ? "🖋" : "📚")</span>
+                                <span class="card-title-overlay">"@p.Title"</span>
+                            </div>
+                        }
+                        <span class="type-badge badge-@p.Type.ToString().ToLower()">@p.Type</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-author-row">
+                            <div class="author-avatar">
+                                @if (!string.IsNullOrEmpty(p.AuthorImagePath))
+                                {
+                                    <img src="@p.AuthorImagePath" alt="@p.AuthorName" />
+                                }
+                                else
+                                {
+                                    @string.Concat(p.AuthorName.Split(' ').Take(2).Select(w => w[0].ToString()))
+                                }
+                            </div>
+                            <div>
+                                <div class="author-name">@p.AuthorName</div>
+                                <div class="author-dates">@p.AuthorDates</div>
+                            </div>
+                        </div>
+                        <div class="card-title">@p.Title</div>
+                        <div class="card-excerpt">@p.Description</div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-price">₱@p.Price.ToString("N2") <span>/ work</span></div>
+                        @if (User.Identity!.IsAuthenticated && !User.IsInRole("Admin"))
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                <button type="submit" class="add-cart-btn">Add to Cart</button>
+                            </form>
+                        }
+                        else if (!User.Identity!.IsAuthenticated)
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="add-cart-btn">Sign In to Buy</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

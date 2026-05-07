@@ -1,0 +1,39 @@
+@model IEnumerable<Product>
+@{ ViewData["Title"] = "Manage Products"; Layout = "_Layout"; }
+
+<div class="admin-page-header">
+    <div><h1 class="admin-title">Manage Products</h1><p class="admin-subtitle">Add, edit, or remove literary works</p></div>
+    <a asp-action="Create" class="btn-add" style="padding:10px 20px;font-size:0.9rem">+ Add New Product</a>
+</div>
+
+<div class="admin-card">
+    <table class="admin-table">
+        <thead><tr><th>Title</th><th>Author</th><th>Type</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="product-thumb">@(p.Type==ProductType.Poem?"📜":p.Type==ProductType.Poet?"🖋":"📚")</div>
+                        <span style="font-family:'Playfair Display',serif">@p.Title</span>
+                    </div>
+                </td>
+                <td>@p.AuthorName</td>
+                <td><span class="type-badge badge-@p.Type.ToString().ToLower()" style="position:static;display:inline-block">@p.Type</span></td>
+                <td style="color:var(--violet-600);font-weight:600">₱@p.Price.ToString("N2")</td>
+                <td><span class="@(p.IsActive?"status-delivered":"status-cancelled") order-status">@(p.IsActive?"Active":"Hidden")</span></td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn-edit">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@p.Id" method="post" onsubmit="return confirm('Delete this product?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

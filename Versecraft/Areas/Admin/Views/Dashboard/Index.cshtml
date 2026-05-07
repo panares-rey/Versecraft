@@ -1,0 +1,37 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; Layout = "_Layout"; }
+
+<div class="admin-page-header">
+    <h1 class="admin-title">Dashboard</h1>
+    <p class="admin-subtitle">Welcome back, Administrator</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value">@Model.TotalProducts</div><div class="stat-change">Active literary works</div></div>
+    <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value">@Model.TotalOrders</div><div class="stat-change">All time</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value">₱@Model.TotalRevenue.ToString("N0")</div><div class="stat-change">Total earnings</div></div>
+    <div class="stat-card"><div class="stat-label">Users</div><div class="stat-value">@Model.TotalUsers</div><div class="stat-change">Registered readers</div></div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <span class="admin-card-title">Recent Orders</span>
+        <a asp-action="Index" asp-controller="Orders" class="btn-add">View All</a>
+    </div>
+    <table class="admin-table">
+        <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+        @foreach (var o in Model.RecentOrders)
+        {
+            <tr>
+                <td style="font-family:'Playfair Display',serif">@o.OrderNumber</td>
+                <td>@o.User?.UserName</td>
+                <td>@o.Items.Count item(s)</td>
+                <td style="color:var(--violet-600);font-weight:600">₱@o.TotalAmount.ToString("N2")</td>
+                <td><span class="order-status status-@o.Status.ToString().ToLower()">@o.Status</span></td>
+                <td>@o.PlacedAt.ToString("MMM d, yyyy")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

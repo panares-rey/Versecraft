@@ -1,0 +1,20 @@
+@model Order
+@{ ViewData["Title"] = "Order Confirmed"; }
+<div class="vc-main" style="max-width:620px;text-align:center">
+    <div style="font-size:4rem;margin-bottom:1rem;animation:fadeInUp .5s ease">📜</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--violet-800);margin-bottom:.5rem">Order Confirmed!</h1>
+    <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--text-muted);margin-bottom:2rem">Your literary treasures are on their way.</p>
+
+    <div class="delivery-box" style="text-align:left;margin-bottom:1.5rem">
+        <div class="delivery-label">Order #@Model.OrderNumber</div>
+        <div class="delivery-date">Estimated: @Model.EstimatedDelivery?.ToString("dddd, MMMM d, yyyy")</div>
+        <div class="delivery-window">Expected between @Model.DeliveryTimeWindow</div>
+        <div style="margin-top:8px;font-size:0.82rem;color:var(--text-muted)">📍 Delivering to: @Model.DeliveryAddress, @Model.City @Model.ZipCode</div>
+        <div style="margin-top:4px;font-size:0.82rem;color:var(--text-muted)">💳 Payment: @Model.PaymentMethod</div>
+    </div>
+
+    <div style="display:flex;gap:1rem;justify-content:center">
+        <a asp-action="Index" class="vc-btn vc-btn-gold">Track My Orders</a>
+        <a asp-controller="Home" asp-action="Index" class="vc-btn vc-btn-ghost">Continue Shopping</a>
+    </div>
+</div>
